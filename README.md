@@ -2,4 +2,4 @@
 
 Play it at https://ilerio.github.io/ember-line-play/
 
-Built from 3a72bcc on 2026-12-05.
+Built from 4382b07 (with uncommitted changes) on 2026-12-05.
