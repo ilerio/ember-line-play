@@ -190,7 +190,7 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--sodiu
         <h2>How to play</h2>
         <ol class="how">
           <li><b>Day.</b> Walk out to the ruins and press <kbd>E</kbd> to search; walking away or <kbd>E</kbd> again stops it. Each search costs an hour of daylight, and ruins can't be searched at night. Only you find guns, mostly pistols; every gun goes on the armory rack. Your pistol starts there too: take it with <kbd>E</kbd>. Stay out of the Murk at the map's edges unless you mean it: the dead walk there even by day.</li>
-          <li><b>Your crew.</b> Recruit wanderers for scrap. By day the crew scavenges the ruins and stays home when there's building or repairs to do. At night everyone with a gun holds the walls. Damaged walls get fixed by whoever is nearest. By day the crew runs from the dead. Guns wear out, and one that reaches 0% breaks for good: service them at the armory.</li>
+          <li><b>Your crew.</b> Recruit wanderers for scrap. By day the crew scavenges the ruins and stays home when there's building or repairs to do. At night everyone with a gun holds the walls. Damaged walls get fixed by whoever is nearest. By day the crew runs from the dead. The infirmary west of the fire heals the hurt, and you too while you stand in it. Guns wear out, and one that reaches 0% breaks for good: service them at the armory.</li>
           <li><b>Spend scrap.</b> Pay for walls and the armory. At the armory, hold <kbd>E</kbd> to see every choice and its price, flick the mouse toward one and let go (point down, or press <kbd>0</kbd>, to do nothing); a tap repeats your last pick. The crew builds them, or press <kbd>E</kbd> at the scaffolding to do it yourself for an hour of daylight per tier. You can take any gun off the rack, day or night, but every gun you carry is one fewer for the crew; put it back with the wheel. By day, standing at the fire heals you.</li>
           <li><b>Night.</b> The dead come from both sides. Aim with the mouse; click to shoot, and aim high for headshots.</li>
           <li><b>Win.</b> Survive to dawn after night 10. Every 5th night is a blood moon.</li>
@@ -310,14 +310,15 @@ const vec2=k.vec2,rgb=k.rgb;
 const XMIN=-2100,XMAX=2100;
 // build: seconds of one builder's work to raise the tier
 const TIERS=[null,{name:'Plank barricade',hp:80,cost:4,build:8},{name:'Car wall',hp:180,cost:8,build:16},{name:'Steel wall',hp:340,cost:14,build:24}];
-// camp buildings: three plots inside the inner walls, one building each, raised like a wall job (GDD: Camp buildings).
+// camp buildings: plots inside the inner walls, one building each, raised like a wall job (GDD: Camp buildings).
 // cost in scrap, build in seconds for one builder, hours of the Keeper's daylight, scaf = which wall scaffold sheet to show
 const BUILDINGS={tower:{name:'Watchtower',cost:10,build:20,hours:2,scaf:3},flood:{name:'Floodlight',cost:6,build:12,hours:1,scaf:1},
   infirm:{name:'Infirmary',cost:8,build:16,hours:1,scaf:2},radio:{name:'Radio mast',cost:5,build:12,hours:1,scaf:1}};
 const aName=n=>`${/^[aeiou]/i.test(n)?'an':'a'} ${n.toLowerCase()}`; // 'a watchtower', 'an infirmary'
-// The buildings are out of the game for now (decided 2026-12-05): no plots, so none can be built. Their code stays; to bring
-// them back, put the plots back at [-232,160,230] (outside the inner walls at 128 now, so they would need new places)
-const BKEYS=Object.keys(BUILDINGS),PLOTS=[],TOWER_UP=34; // TOWER_UP: the watchtower platform's height
+// One plot for now, between the west inner wall and the fire: the infirmary stands on it from the start, and can't be torn
+// down (PLOT_B: what a plot can hold). The other buildings' code stays; to bring them back, add them to PLOT_B, find room for
+// more plots inside the walls at 128, and let plots start empty again
+const PLOTS=[-56],PLOT_B=['infirm'],TOWER_UP=34; // TOWER_UP: the watchtower platform's height
 // the armory is the one station: the gun rack, where guns are serviced, and its own tiers
 const STATIONS=[{x:53,name:'Armory',spr:'armory'}];
 // the guns (GDD: the crew). Found in ruins, never bought; each arms one crewmate at night, or the Keeper, who can take any of
@@ -728,10 +729,10 @@ const LAB_FIELDS=[
     .concat(r.far?[]:[['tripMin','Crew trip: scrap, least',1],['tripMax','Crew trip: scrap, most',1],['emptyMin','Crew trip, picked clean: scrap, least',1],['emptyMax','Crew trip, picked clean: scrap, most',1],['risk','Crew trip: crewmate lost, chance',.01]])
     .map(([key,label,step])=>[`ruin.${r.key}.${key}`,label,step])]),
   ['Walls',[1,2,3].flatMap(i=>[[`tier.${i}.cost`,`${TIERS[i].name} cost`,1],[`tier.${i}.hp`,`${TIERS[i].name} health`,10],[`tier.${i}.build`,`${TIERS[i].name} build (s, 1 crewmate)`,1]]).concat([['bal.keepHours','Keeper hours per tier',.25]])],
-  ['Buildings',BKEYS.flatMap(b=>[[`bld.${b}.cost`,`${BUILDINGS[b].name} cost`,1],[`bld.${b}.build`,`${BUILDINGS[b].name} build (s, 1 crewmate)`,1],[`bld.${b}.hours`,`${BUILDINGS[b].name}: Keeper hours`,.25]]).concat([
-    ['bal.towerRange','Tower gunner range (px)',5],['bal.towerHit','Tower gunner hit chance',.05],['bal.towerN','Gunners per tower',1],
-    ['bal.floodR','Floodlight reach (px)',5],['bal.floodFuel','Floodlight scrap a night',1],
-    ['bal.medicHeal','Infirmary heals the crew (HP/s)',.25],['bal.medicKeeper','Infirmary heals the Keeper (HP/s)',.25]])],
+  ['Buildings',PLOT_B.flatMap(b=>[].concat({
+    tower:[['bal.towerRange','Tower gunner range (px)',5],['bal.towerHit','Tower gunner hit chance',.05],['bal.towerN','Gunners per tower',1]],
+    flood:[['bal.floodR','Floodlight reach (px)',5],['bal.floodFuel','Floodlight scrap a night',1]],
+    infirm:[['bal.medicHeal','Infirmary heals the crew (HP/s)',.25],['bal.medicKeeper','Infirmary heals the Keeper (HP/s)',.25]]}[b]||[]))],
   ['World',[['bal.wave','Wave size x',.1],['bal.split','Night split: heavy side share',.05],['bal.zCd','Zombie attack gap (s)',.1],['bal.wallCd','Wall attack gap (s)',.1],['bal.dayAggro','By day, zombies turn on the Keeper within (px)',5],
     ['bal.dayRate','Day hours /s',.005],['bal.nightRate','Night hours /s',.01],['bal.bloodRush','Blood moon dawn rush x',.5],['bal.wxFade','Weather fades in over (hours)',.25],['bal.lapseRate','Time-lapse: hours /s (least)',.25],
     ['bal.svFrom','Survivors turn up from day',1],['bal.wandDays','A wanderer may come every (days)',1],['bal.wandChance','Chance a wanderer comes then',.05],['bal.wandMax','Wanderers waiting at once (most)',1],
@@ -873,9 +874,9 @@ k.scene('world',({attract,lab,save})=>{
     return player.gun?o.concat(g):g.concat(o);};
   const svName=s=>s.role==='crew'?'crewmate':'wanderer';
   // building plots: stakes when empty; a paid building goes up as a job (job.to is the building), like a wall
-  const avail=p=>BKEYS.filter(b=>b==='tower'||b==='flood'||!k.get('plot').some(o=>o!==p&&(o.b===b||(o.job&&o.job.to===b))));
+  const avail=p=>PLOT_B.filter(b=>b==='tower'||b==='flood'||!k.get('plot').some(o=>o!==p&&(o.b===b||(o.job&&o.job.to===b))));
   function bldPart(p,key){const m=META[`bld_${p.b}`];if(!m||!m[key])return null;const left=p.x-Math.floor(m.w/2);return{x:left+m[key][0],y:-m.h+m[key][1]};}
-  for(const x of PLOTS)k.add(['plot',k.z(9),{x,plot:true,b:null,job:null,pick:'tower',lit:false,
+  for(const x of PLOTS)k.add(['plot',k.z(9),{x,plot:true,b:PLOT_B[0],job:null,pick:PLOT_B[0],lit:false,
     draw(){const name=this.b?`bld_${this.b}`:'bld_plot',m=META[name];
       if(m)spr(name,this.x-Math.floor(m.w/2),-m.h);
       else{px(this.x-9,-6,2,6,C.wood,true);px(this.x+7,-6,2,6,C.wood,true);px(this.x-9,-4,18,1,C.dirtD,true);if(this.b)px(this.x-10,-30,20,30,C.wood,true);}
@@ -994,7 +995,7 @@ k.scene('world',({attract,lab,save})=>{
       return{k:'take',o:st,g,txt:`E: ${player.gun?`swap your ${GUNS[player.gun.t].short} for`:'take'} ${aName(GUNS[t].name)} (${pct(g)})${more}`};}
     for(const p of k.get('plot'))if(Math.abs(p.x-pxw)<18){const j=p.job;
       if(j){const B=BUILDINGS[j.to],h=+((1-j.p)*B.hours).toFixed(1);return day?{k:'build',o:p,txt:`E: build the ${B.name.toLowerCase()} (${h} h)`}:{k:'none',txt:`${B.name}: work goes on at dawn`};}
-      if(p.b)return{k:'tear',o:p,txt:`E: tear down the ${BUILDINGS[p.b].name.toLowerCase()} (2 s)`};
+      if(p.b)continue; // a standing building can't be torn down for now
       const av=avail(p);if(!av.includes(p.pick))p.pick=av[0];const B=BUILDINGS[p.pick];
       return{k:'plot',o:p,txt:`E: build ${aName(B.name)} (${B.cost} scrap)${av.length>1?` · hold E: ${av.length-1} more`:''}`};}
     // a wall: the wheel picks between building it yourself and paying for the next tier
@@ -1037,7 +1038,7 @@ k.scene('world',({attract,lab,save})=>{
   let wh=null; // the wheel: {o: armory or plot, t: s E held, open, sel: slot or -1, ox, oy: cursor when it opened, mx, my: cursor last frame}
   const wheelAt=o=>o&&(o.arm||o.plot&&!o.job&&!o.b)?o:null;
   // the slots: id, angle (degrees, 180 = left of the Keeper), icon, and what nearest() says with that pick (n), or why not (off)
-  function wheelSlots(o){const ids=o.arm?ARM_SLOTS:BKEYS,av=o.arm?armOpts(o):avail(o),a0=o.arm?180:150,a1=o.arm?0:30;
+  function wheelSlots(o){const ids=o.arm?ARM_SLOTS:PLOT_B,av=o.arm?armOpts(o):avail(o),a0=o.arm?180:150,a1=o.arm?0:30;
     return ids.map((id,i)=>{const s={id,a:a0+(a1-a0)*i/(ids.length-1),icon:o.arm?ARM_ICON[id]:id};
       if(!av.includes(id)){if(!o.arm&&k.get('plot').some(p=>p!==o&&(p.b===id||p.job&&p.job.to===id)))s.off=`There is already ${aName(BUILDINGS[id].name)} on another plot`;
         else s.empty=true;return s;}
