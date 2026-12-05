@@ -100,6 +100,7 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--sodiu
 .lab select,.lab input{background:var(--soot);color:var(--bone);border:1px solid var(--line);border-radius:3px;font:inherit;padding:2px 4px}
 .lab .row input{width:52px}
 .lab .chk{display:flex;gap:6px;align-items:center}
+.lab .lreal{margin:8px 0 2px}
 .lab details{border-top:1px solid var(--line);padding-top:6px}
 .lab summary{cursor:pointer;color:var(--ember);letter-spacing:.1em;text-transform:uppercase;font-size:11px;padding:2px 0}
 .lf{display:grid;grid-template-columns:1fr 78px;gap:6px;align-items:center;color:var(--dim);margin-top:4px}.lf input{width:100%}
@@ -156,7 +157,7 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--sodiu
           <div class="row"><input id="lCrewN" type="number" value="1" min="1" max="20" aria-label="How many crew" title="How many crewmates">
             <button id="lCrew" class="go" title="Crewmates join at the fire. At night they take guns from the rack">Add crew</button></div>
           <div class="row"><select id="lGun" aria-label="Gun type"><option value="3">Pistol</option><option value="1">Shotgun</option><option value="0">Hunting rifle</option><option value="2">Scoped rifle</option></select>
-            <select id="lCond" aria-label="Gun condition"><option value="1">New</option><option value="0.4">Worn</option><option value="0">Broken</option></select>
+            <select id="lCond" aria-label="Gun condition"><option value="1">New</option><option value="0.4">Worn</option><option value="0.05">Nearly broken</option></select>
             <input id="lGunN" type="number" value="1" min="1" max="20" aria-label="How many guns" title="How many guns">
             <button id="lRack" class="go" title="Put guns on the armory rack">To the rack</button></div>
           <div class="btns"><label class="chk"><input type="checkbox" data-flag="god"> Can't die</label><label class="chk"><input type="checkbox" data-flag="freeze"> Stop the clock</label>
@@ -167,7 +168,8 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--sodiu
           <div class="btns"><button id="lStats" title="Zero the kills, shots, damage and scrap counts above">Clear run stats</button></div></div>
         <div class="lpane" data-pane="vals" hidden>
           <div class="btns"><button id="lReset" title="Put every value below back to its default">Reset all values</button><button id="lCopy">Copy changes</button></div>
-          <p>Changed values are yellow and are kept between lab runs. Normal runs always use the defaults. New zombies take new zombie values.</p>
+          <label class="chk lreal"><input type="checkbox" id="lReal"> Use these values in real runs too</label>
+          <p>Changed values are yellow and are kept between lab runs. Normal runs use the defaults unless the box above is ticked; then they, and their saves, use your changes too, and the main menu says so. New zombies take new zombie values.</p>
           <div id="labFields"></div></div>
       </aside></div>
     <div class="log" id="log"></div>
@@ -187,13 +189,13 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--sodiu
       <section class="panel" id="mHow" aria-label="How to play" hidden>
         <h2>How to play</h2>
         <ol class="how">
-          <li><b>Day.</b> Walk out to the ruins and press <kbd>E</kbd> to search; walking away or <kbd>E</kbd> again stops it. Each search costs an hour of daylight, and ruins can't be searched at night. Only you find guns, mostly pistols; every gun goes on the armory rack. You start with a pistol and use only pistols: the rest are for the crew.</li>
-          <li><b>Your crew.</b> Recruit wanderers for scrap. By day the crew scavenges the ruins and stays home when there's building or repairs to do. At night everyone with a gun holds the walls. Damaged walls get fixed by whoever is nearest. Guns wear out: service them at the armory.</li>
-          <li><b>Spend scrap.</b> Pay for walls and the armory. At the armory, hold <kbd>E</kbd> to see every choice and its price, flick the mouse toward one and let go (point down, or press <kbd>0</kbd>, to do nothing); a tap repeats your last pick. The crew builds them, or press <kbd>E</kbd> at the scaffolding to do it yourself for an hour of daylight per tier. You can take a gun off the rack any time, day or night, but every gun you carry is one fewer for the crew; <kbd>Q</kbd> drops it. By day, standing at the fire heals you.</li>
-          <li><b>Night.</b> The dead come from both sides. Aim your pistol with the mouse; click to shoot, and aim high for headshots.</li>
+          <li><b>Day.</b> Walk out to the ruins and press <kbd>E</kbd> to search; walking away or <kbd>E</kbd> again stops it. Each search costs an hour of daylight, and ruins can't be searched at night. Only you find guns, mostly pistols; every gun goes on the armory rack. Your pistol starts there too: take it with <kbd>E</kbd>. Stay out of the Murk at the map's edges unless you mean it: the dead walk there even by day.</li>
+          <li><b>Your crew.</b> Recruit wanderers for scrap. By day the crew scavenges the ruins and stays home when there's building or repairs to do. At night everyone with a gun holds the walls. Damaged walls get fixed by whoever is nearest. By day the crew runs from the dead. Guns wear out, and one that reaches 0% breaks for good: service them at the armory.</li>
+          <li><b>Spend scrap.</b> Pay for walls and the armory. At the armory, hold <kbd>E</kbd> to see every choice and its price, flick the mouse toward one and let go (point down, or press <kbd>0</kbd>, to do nothing); a tap repeats your last pick. The crew builds them, or press <kbd>E</kbd> at the scaffolding to do it yourself for an hour of daylight per tier. You can take any gun off the rack, day or night, but every gun you carry is one fewer for the crew; put it back with the wheel. By day, standing at the fire heals you.</li>
+          <li><b>Night.</b> The dead come from both sides. Aim with the mouse; click to shoot, and aim high for headshots.</li>
           <li><b>Win.</b> Survive to dawn after night 10. Every 5th night is a blood moon.</li>
         </ol>
-        <p class="ctl"><kbd>A</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> run · <kbd>E</kbd> use (hold to choose) · <kbd>R</kbd> reload · <kbd>Q</kbd> drop gun · <kbd>M</kbd> sound · <kbd>Esc</kbd> pause</p>
+        <p class="ctl"><kbd>A</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> run · <kbd>E</kbd> use (hold to choose) · <kbd>R</kbd> reload · <kbd>M</kbd> sound · <kbd>Esc</kbd> pause</p>
         <nav class="mlist row"><button data-back>Back</button></nav>
       </section>
       <section class="panel" id="mSettings" aria-label="Settings" hidden>
@@ -260,7 +262,6 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--sodiu
     <span><kbd>Mouse</kbd> aim and shoot</span>
     <span><kbd>R</kbd> reload</span>
     <span>Hold <kbd>E</kbd> at the armory: choose on the wheel, flick the mouse, let go</span>
-    <span><kbd>Q</kbd> drop your gun</span>
     <span><kbd>M</kbd> sound on or off</span>
     <span><kbd>Esc</kbd> pause</span>
   </div>
@@ -319,10 +320,10 @@ const aName=n=>`${/^[aeiou]/i.test(n)?'an':'a'} ${n.toLowerCase()}`; // 'a watch
 const BKEYS=Object.keys(BUILDINGS),PLOTS=[],TOWER_UP=34; // TOWER_UP: the watchtower platform's height
 // the armory is the one station: the gun rack, where guns are serviced, and its own tiers
 const STATIONS=[{x:53,name:'Armory',spr:'armory'}];
-// the crew's guns (GDD: Survivors and roles, the crew). Found in ruins, never bought; each arms one crewmate at night, or the
-// Keeper, who uses only pistols and can take one off the rack by day or night (one fewer for the crew). The crew fires with these numbers; the Keeper
-// fires the same gun as WEAPONS[kw]. climb: goes up a watchtower; first: the zombie it aims at first; wear: condition lost per
-// shot (1 = new); prop: the survivor sheet's row for it;
+// the guns (GDD: the crew). Found in ruins, never bought; each arms one crewmate at night, or the Keeper, who can take any of
+// them off the rack by day or night (one fewer for the crew). The crew fires with these numbers; the Keeper fires the same gun
+// as WEAPONS[kw]. climb: goes up a watchtower; first: the zombie it aims at first; wear: condition lost per shot (1 = new; at 0
+// it breaks for good); prop: the survivor sheet's row for it;
 // find: its weight when a search turns up a gun. Index order is kept for saves, so the pistol, added last, is GUNS[3]
 const GUNS=[{name:'Hunting rifle',short:'rifle',dmg:16,pel:1,rate:1.1,hit:.8,range:150,climb:1,wear:.01,prop:'gunner',kw:3,find:2},
   {name:'Shotgun',short:'shotgun',dmg:5,pel:6,rate:1.4,hit:.8,range:90,climb:0,wear:.015,prop:'shot',kw:1,find:2},
@@ -334,8 +335,8 @@ const PISTOL=3;
 const ARMORY=[null,{name:'Armory',dmg:1,rate:1,hp:0},{name:'Gun rack',cost:20,build:16,hours:1,scaf:1,dmg:1.25,rate:1,hp:0},
   {name:'Ammo bench',cost:50,build:24,hours:2,scaf:2,dmg:1.25,rate:.82,hp:20}];
 const ZD={walker:{hw:6,ht:26,c:15,set:'walker',hp:40,sp:21,dmg:8},runner:{hw:8,ht:27,c:15,set:'runner',hp:25,sp:54,dmg:6},brute:{hw:15,ht:38,c:21,set:'brute',hp:220,sp:12.75,dmg:30}};
-// the Keeper's handling of each gun: each run starts from a copy of these. The Keeper starts with a pistol in hand and uses
-// only pistols (GUNS[].kw), with magazines and reloads and no limit on spare ammo; the other rows stay for lab tuning.
+// the Keeper's handling of each gun (GUNS[].kw): each run starts from a copy of these. Whatever the Keeper takes off the rack
+// fires with magazines and reloads and no limit on spare ammo.
 // row: the gun-arm sheets' row (pistol, shotgun, rifle; the hunting rifle uses the rifle's)
 const WEAPONS=[
   {name:'Pistol',dmg:15,size:12,ammo:12,res:Infinity,rate:.22,reload:1.1,spread:.025,pel:1,range:180,own:false,len:6,row:0},
@@ -345,7 +346,7 @@ const WEAPONS=[
 // the rest of the balance. The testing lab changes these (and ZD and WEAPONS) for lab runs only; a normal run puts them back
 const BAL={hp:100,walk:112.5,run:187.5,stMax:100,stDrain:30,stRegen:22,stDelay:.8,stRecover:35,
   wave:1,dayRate:12/165,nightRate:12/75,zCd:1,wallCd:1.1,dayAggro:50,
-  recruit:2,homeWork:100,wornAt:.5,jam:.15,svcAt:.75,svcCost:1,svcBroken:2,svcTime:6,
+  recruit:2,homeWork:100,wornAt:.5,jam:.15,svcAt:.75,svcCost:1,svcTime:6,
   graveShare:.5,graveNights:4,graveMin:540,graveMax:900,graveRise:1.5,look:10,lookRate:.4,
   keepHours:1,crew:3,repair:8,nightRepair:.5,nightSafe:80,fireHeal:1.5,fireR:30,svFrom:2,wandDays:3,wandChance:.5,wandMax:1,hpNear:60,svDay:2,svExtra:.02,bloodRush:6,spawnX:1050,
   towerRange:320,towerHit:.9,towerN:2,floodR:70,floodFuel:1,medicHeal:2,medicKeeper:3,split:.6,time:1,
@@ -358,9 +359,12 @@ const BAL={hp:100,walk:112.5,run:187.5,stMax:100,stDrain:30,stRegen:22,stDelay:.
   // the edges of the map (GDD: Environments): where the Gloom, the Murk and the fog wall start (px from the fire), the least
   // distance the Gloom takes to darken (so fog, which brings the Murk in to the Gloom's edge, never makes a hard line), their darkness
   // by day, how far lights reach in each, the fog's creep a night and its nearest, hours a Murk search takes, the beam's sight
-  // in fog, and the stragglers: the night they start, how many a side, and what wakes them (px walking or running, s in the beam)
+  // in fog, and the Murk walkers: the day they start, how many a side (and how many more each night), how fast they roam (times
+  // their speed) and how far from their spot, and what makes one notice the Keeper (px walking or running, s in the beam)
   gloomAt:1050,murkAt:1600,wallAt:2000,gloomFade:300,gloomDark:.45,murkDark:.85,gloomLight:.75,murkLight:.5,fogCreep:40,fogMin:1200,murkSearch:1.5,fogBeam:180,
-  straggleFrom:3,straggleN:2,wakeWalk:60,wakeRun:120,wakeBeam:1};
+  murkFrom:1,murkN:2,murkGrow:.34,roamSp:.5,roamR:90,wakeWalk:60,wakeRun:120,wakeBeam:1,
+  // by day the crew runs from a zombie within fleeR px at fleeSp, then waits fleeWait s; the Keeper is warned as their gun falls below gunWarn
+  fleeR:100,fleeSp:80,fleeWait:2,gunWarn:.2};
 // gun: the GUNS type a search can turn up there (-1: any, at the far ruins' chance); sp: a gun sure to turn up by its last search.
 // Each ruin has its own settings (testing lab: one section a ruin), from RUIN_NEAR or RUIN_FAR unless the ruin sets them:
 // loot = searches it starts with (and fills back up to), restock = chance a search comes back at dawn, hours = a search's hours
@@ -369,8 +373,8 @@ const BAL={hp:100,walk:112.5,run:187.5,stMax:100,stDrain:30,stRegen:22,stDelay:.
 const RUIN_NEAR={restock:.1,hours:1,gunP:.12,svP:.01,medP:.14,scrapMin:3,scrapMax:7,tripMin:5,tripMax:8,emptyMin:0,emptyMax:1,risk:.05},
   RUIN_FAR=Object.assign({},RUIN_NEAR,{gunP:.2,scrapMin:5,scrapMax:9});
 const RUINS=[{key:'gas',x:-938,name:'Gas station',loot:4,gun:0,sp:null},{key:'pharmacy',x:-660,name:'Pharmacy',loot:3,gun:0,sp:null},{key:'police',x:660,name:'Police cruiser',loot:3,gun:2,sp:PISTOL,restock:.05,gunP:.2,medP:.1},{key:'hardware',x:938,name:'Hardware store',loot:4,gun:1,sp:null,medP:.1},
-  {key:'clinic',x:-1450,name:'Clinic',loot:5,gun:-1,sp:null,far:true,art:'pharmacy',restock:.15},{key:'motel',x:-1900,name:'Motel',loot:5,gun:-1,sp:null,far:true,art:'gas',restock:.3,hours:1.5,gunP:.1,medP:.1},
-  {key:'bus',x:1450,name:'School bus',loot:5,gun:-1,sp:null,far:true,art:'police',restock:.2,gunP:0},{key:'site',x:1900,name:'Construction site',loot:5,gun:-1,sp:null,far:true,art:'hardware',restock:.35,hours:1.5,medP:.07}].map(r=>Object.assign({},r.far?RUIN_FAR:RUIN_NEAR,r));
+  {key:'clinic',x:-1450,name:'Clinic',loot:5,gun:-1,sp:null,far:true,art:'pharmacy',restock:.15,hours:1.5},{key:'motel',x:-1900,name:'Motel',loot:5,gun:-1,sp:null,far:true,art:'gas',restock:.3,hours:1.5,gunP:.2,medP:.1,scrapMin:7,scrapMax:10},
+  {key:'bus',x:1450,name:'School bus',loot:5,gun:-1,sp:null,far:true,art:'police',restock:.2,gunP:0},{key:'site',x:1900,name:'Construction site',loot:5,gun:-1,sp:null,far:true,art:'hardware',restock:.35,hours:1.5,medP:.07,scrapMin:7,scrapMax:10}].map(r=>Object.assign({},r.far?RUIN_FAR:RUIN_NEAR,r));
 const RUIN=Object.fromEntries(RUINS.map(r=>[r.key,r])),RD=r=>RUIN[r.key]; // a ruin's settings, live (the lab edits them mid-run)
 // zombie animations, from the art bible: [sheet, frames, px walked per frame] for movement,
 // [sheet, frames, seconds per frame, the frame the hit lands on] for attacks, [sheet, frames, seconds] for deaths
@@ -684,7 +688,7 @@ const SND={
   scav(n){const pan=Math.random()<.5?-.9:.9;play([{wave:'sine',f:1300,f1:1900,dur:.22,db:-14,pan},{wave:'sine',f:1900,f1:1500,dur:.25,db:-14,at:.28,pan}]);
     for(let i=0;i<Math.min(n,6);i++)au({wave:'sine',f:1800+i*90,dur:.12,db:-16,at:.7+i*.07});},
   svDeath(x){auPos(x,[{wave:'sine',f:70,f1:40,dur:.2,db:-10,lp:600},{wave:'triangle',f:147,dur:1.2,a:.05,db:-15}]);},
-  // a straggler waking: a dry rasp before it moves
+  // a Murk walker noticing the Keeper: a dry rasp before it gives chase
   rasp(x){auPos(x,[{noise:1,filt:'bandpass',ff:760,ff1:420,q:4,dur:.45,a:.05,db:-8},{wave:'sawtooth',f:92,f1:68,dur:.42,a:.05,db:-19,lp:500}],700,true);},
   thunder(){au({noise:1,filt:'lowpass',ff:420,ff1:55,dur:2.8,a:.1,db:-6,at:rnd(.5,1.5)});},
   crackle(w){au({noise:1,filt:'bandpass',ff:rnd(1500,4200),q:2,dur:rnd(.02,.05),db:-24-rnd(0,6),pan:w.pan,vol:w.vol});}};
@@ -713,10 +717,11 @@ const LAB_FIELDS=[
   ['Guns (crew)',GUNS.flatMap((g,i)=>[[`gun.${i}.dmg`,`${g.name} damage`,1],[`gun.${i}.pel`,`${g.name} pellets`,1],
     [`gun.${i}.rate`,`${g.name} s per shot`,.05],[`gun.${i}.hit`,`${g.name} hit chance`,.05],[`gun.${i}.range`,`${g.name} range (px)`,5],[`gun.${i}.wear`,`${g.name} wear per shot`,.001],[`gun.${i}.find`,`${g.name} find weight`,1]]).concat([
     ['bal.wornAt','Worn below (condition)',.05],['bal.jam','Worn gun jam chance',.01],
-    ['bal.svcAt','Serviced below (condition)',.05],['bal.svcCost','Service cost a gun',1],['bal.svcBroken','Service cost, broken gun',1],['bal.svcTime','Service time a gun (s, 1 crewmate)',.5]]).concat([2,3].flatMap(i=>[
+    ['bal.svcAt','Serviced below (condition)',.05],['bal.svcCost','Service cost a gun',1],['bal.svcTime','Service time a gun (s, 1 crewmate)',.5],['bal.gunWarn','Warn as your gun falls below (condition)',.05]]).concat([2,3].flatMap(i=>[
     [`arm.${i}.cost`,`${ARMORY[i].name} cost`,1],[`arm.${i}.build`,`${ARMORY[i].name} build (s, 1 crewmate)`,1],[`arm.${i}.hours`,`${ARMORY[i].name}: Keeper hours`,.25],
     [`arm.${i}.dmg`,`${ARMORY[i].name}: damage x`,.05],[`arm.${i}.rate`,`${ARMORY[i].name}: s per shot x`,.02],[`arm.${i}.hp`,`${ARMORY[i].name}: crew health +`,5]]))],
-  ['Camp',[['bal.recruit','Recruit a wanderer cost',1],['bal.hpNear','Crew health bar: Keeper distance (px)',5],['bal.homeWork','Work (s) that keeps a crewmate home',5],['bal.crew','Crew per job',1],['bal.repair','Crew repair (HP/s)',.5],['bal.nightRepair','Night repair x',.05],['bal.nightSafe','Night repair: zombie distance (px)',5]]],
+  ['Camp',[['bal.recruit','Recruit a wanderer cost',1],['bal.hpNear','Crew health bar: Keeper distance (px)',5],['bal.homeWork','Work (s) that keeps a crewmate home',5],['bal.crew','Crew per job',1],['bal.repair','Crew repair (HP/s)',.5],['bal.nightRepair','Night repair x',.05],['bal.nightSafe','Night repair: zombie distance (px)',5],
+    ['bal.fleeR','By day, crew run from zombies within (px)',5],['bal.fleeSp','Crew run speed (px/s)',2.5],['bal.fleeWait','Crew wait after running (s)',.25]]],
   // one section a ruin; the crew's trips only go to the near ones
   ...RUINS.map(r=>[`Ruin: ${r.name}`,[['loot','Searches',1],['restock','A search comes back at dawn, chance',.05],['hours','Search (hours)',.25],
     ['gunP','Keeper: gun chance',.01],['svP','Keeper: survivor chance',.01],['medP','Keeper: medkit chance',.01],['scrapMin','Keeper: scrap, least',1],['scrapMax','Keeper: scrap, most',1]]
@@ -737,7 +742,8 @@ const LAB_FIELDS=[
   ['Environments',[['bal.gloomAt','Gloom starts (px)',25],['bal.murkAt','Murk starts on day 1 (px)',25],['bal.wallAt','Fog wall (px)',25],
     ['bal.gloomFade','Gloom darkens over at least (px)',25],['bal.gloomDark','Gloom darkness by day',.05],['bal.murkDark','Murk darkness at the fog wall',.05],['bal.gloomLight','Gloom: lights reach x',.05],['bal.murkLight','Murk: lights reach x',.05],
     ['bal.fogCreep','Fog creeps in a night (px)',5],['bal.fogMin','Fog comes no closer than (px)',25],['bal.murkSearch','Murk: search hours x',.25],['bal.fogBeam','Flashlight sight in fog (px)',5],
-    ['bal.straggleFrom','Stragglers from night',1],['bal.straggleN','Stragglers a side',1],['bal.wakeWalk','Straggler wakes: walking (px)',5],['bal.wakeRun','Straggler wakes: running (px)',5],['bal.wakeBeam','Straggler wakes: s in the beam',.1]]]];
+    ['bal.murkFrom','Murk walkers from day',1],['bal.murkN','Murk walkers a side',1],['bal.murkGrow','Murk walkers: more a side each night',.02],['bal.roamSp','Murk walkers: roaming speed x',.05],['bal.roamR','Murk walkers: roam from their spot (px)',5],
+    ['bal.wakeWalk','Murk walker notices you: walking (px)',5],['bal.wakeRun','Murk walker notices you: running (px)',5],['bal.wakeBeam','Murk walker notices you: s in the beam',.1]]]];
 // the values no one thing in the world owns (the clock, waves, the map's edges, the camera and wheel), shown on the lab's Run tab too
 const LAB_WORLD=[['The clock',['dayRate','nightRate','bloodRush','time','wxFade','lapseRate']],['Waves and graves',['wave','split','spawnX','graveShare','graveNights','graveMin','graveMax','graveRise']],
   ['The Gloom, the Murk and fog',LAB_FIELDS.find(g=>g[0]==='Environments')[1].map(f=>f[0].slice(4))],['Camera and wheel',['look','lookRate','wheelHold','wheelDead','wheelSlow']]];
@@ -748,8 +754,12 @@ for(const[old,key,which]of[['scavMin','tripMin','near'],['scavMax','tripMax','ne
   ['restock','restock','all'],['ruinSv','svP','all'],['gunFind','gunP','near'],['gunFar','gunP','far'],['farMin','scrapMin','far'],['farMax','scrapMax','far']]){const v=LAB_SAVED['bal.'+old];if(v===undefined)continue;
   for(const r of RUINS)if(which==='all'||(which==='far')===!!r.far){const p=`ruin.${r.key}.${key}`;if(!(p in LAB_SAVED))LAB_SAVED[p]=v;}delete LAB_SAVED['bal.'+old];}
 const saveLab=()=>{try{localStorage.setItem('emberline.lab',JSON.stringify(LAB_SAVED));}catch(e){}};
+// the lab's "Use in real runs" box (localStorage emberline.labReal): normal runs and their saves then use the lab's changes too.
+// Never in the public playtest build, which has no lab
+let LAB_REAL=false;try{LAB_REAL=localStorage.getItem('emberline.labReal')==='1';}catch(e){}
+const labReal=()=>LAB_REAL&&typeof EMBER_PUBLIC==='undefined'&&Object.keys(LAB_SAVED).length>0;
 // a lab run uses the saved changes; every other run (and the menu scene) uses the defaults
-function applyTune(lab){for(const[p,v]of Object.entries(TUNE_DEF))tSet(p,lab&&p in LAB_SAVED?LAB_SAVED[p]:v);}
+function applyTune(lab){const use=lab||labReal();for(const[p,v]of Object.entries(TUNE_DEF))tSet(p,use&&p in LAB_SAVED?LAB_SAVED[p]:v);}
 const LAB={god:false,freeze:false,waves:false};
 // with the lab panel open, the camera leads by half its width so the Keeper stays in the clear part of the screen
 const labShift=()=>{const el=document.getElementById('lab');return el&&!el.hidden&&!el.classList.contains('min')?el.offsetWidth/2/V.S:0;};
@@ -828,16 +838,15 @@ k.scene('world',({attract,lab,save})=>{
   for(const c of CAMPS)k.add(['wcamp',k.z(6),{x:c,draw(){spr('wcamp',this.x-21,-META.wcamp.h);}}]);
   // the armory (Art Bible: the pistol and the rack): the empty frame, and every working gun on the rack standing in a slot
   // (rack_gun_<type>_<worn>), by type: three slots on the armory, three more on the tier-2 gun rack beside it; a pistol hangs from
-  // its slot's peg. Broken guns lie in a pile at its foot (gun_flat_<type>_2), and a pip per gun on the rack above it shows its
-  // condition (also for any past the six slots). It also has a tier (raised as a job, like a wall)
+  // its slot's peg. A pip per gun on the rack above it shows its condition (also for any past the six slots). It also has a
+  // tier (raised as a job, like a wall)
   for(const st of STATIONS)k.add(['station',k.z(10),Object.assign({},st,{arm:true,tier:1,job:null,pick:null,draw(){const rk=rack(),m=META[`${this.spr}_0`],left=this.x-Math.floor(m.w/2);
     const un=`armory_up_${this.tier-2}`,u=this.tier>1&&META[un],slots=[10,16,22].map(x=>[left+x,-m.h+2]).concat(u?[7,12,17].map(x=>[left+m.w-2+x,-u.h+4]):[]);
     if(u)spr(un,left+m.w-2,-u.h);spr(`${this.spr}_0`,left,-m.h);
     rk.filter(g=>g.cond>0).sort((a,b)=>a.t-b.t||b.cond-a.cond).slice(0,slots.length).forEach((g,i)=>spr(`rack_gun_${g.t}_${g.cond<BAL.wornAt?1:0}`,slots[i][0]-3,slots[i][1]));
-    rk.filter(g=>g.cond<=0).slice(0,3).forEach((g,i)=>spr(`gun_flat_${g.t}_2`,left+3+i*4,-6-i*2));
     rk.forEach((g,i)=>px(this.x-Math.floor(rk.length*3/2)+i*3,-m.h-4,2,2,gunCol(g),true));if(this.job)scaffold(this);}})]);
   const arm=()=>k.get('station').find(o=>o.arm),armT=()=>ARMORY[arm()?arm().tier:1];
-  // ---- guns (GDD: the crew). A gun is {t: GUNS type, cond: 1 new to 0 broken, by: null on the rack | 'keeper' | a crewmate's
+  // ---- guns (GDD: the crew). A gun is {t: GUNS type, cond: 1 new, worn down shot by shot (at 0 it breaks and is gone), by: null on the rack | 'keeper' | a crewmate's
   // uid, gx: x when it lies on the ground, owner: the uid of the crewmate who carries it at night, svc: paid for servicing}
   const newGun=t=>{const g={t,cond:1,by:null,gx:null,owner:null,svc:null};S.guns.push(g);return g;};
   const onRack=g=>g.by===null&&g.gx===null,rack=()=>S.guns.filter(onRack);
@@ -854,13 +863,13 @@ k.scene('world',({attract,lab,save})=>{
   const unequip=()=>{const g=player.gun;if(!g)return null;g.by=null;player.gun=null;S.weapons.forEach(x=>x.own=false);player.w=-1;player.rel=0;return g;};
   // guns to service: worn ones on the rack, and the Keeper's own, which goes on the bench with them
   const toSvc=()=>rack().concat(player.gun?[player.gun]:[]).filter(g=>!g.svc&&g.cond<BAL.svcAt),inSvc=()=>rack().filter(g=>g.svc);
-  // the Keeper uses only pistols, and can take one any time it's on the rack, day or night. At night the crew has taken theirs by
-  // then; by day the Keeper's pick comes first, and the crew arms at dusk from what's left. Every other gun is the crew's.
+  // the Keeper can take any gun on the rack, day or night. At night the crew has taken theirs by then; by day the Keeper's pick
+  // comes first, and the crew arms at dusk from what's left.
   // A gun on the bench stays there by day, until it's serviced; at night it can be taken as it is
   // Order: empty-handed, taking a gun comes first, so it's what a tap does on walking up; then servicing, putting yours back, the
   // next tier; holding a gun, swapping it comes last
   const canTake=g=>g.cond>0&&(!g.svc||S.phase==='night');
-  const armOpts=st=>{const g=[PISTOL].filter(t=>rack().some(g=>g.t===t&&canTake(g))).map(t=>'g'+t),o=(toSvc().length?['svc']:[]).concat(inSvc().length?['work']:[],player.gun?['back']:[],st.tier<ARMORY.length-1?['up']:[]);
+  const armOpts=st=>{const g=[PISTOL,1,0,2].filter(t=>rack().some(g=>g.t===t&&canTake(g))).map(t=>'g'+t),o=(toSvc().length?['svc']:[]).concat(inSvc().length?['work']:[],player.gun?['back']:[],st.tier<ARMORY.length-1?['up']:[]);
     return player.gun?o.concat(g):g.concat(o);};
   const svName=s=>s.role==='crew'?'crewmate':'wanderer';
   // building plots: stakes when empty; a paid building goes up as a job (job.to is the building), like a wall
@@ -959,10 +968,10 @@ k.scene('world',({attract,lab,save})=>{
         px(this.x,this.y,3,1,mixC(rgb(138,122,98),rgb(78,70,60),n),false,op);}}]);}
 
   // ---- run setup
-  // the Keeper starts with a pistol in hand and the rack empty: the crew's guns are found in the ruins. The Keeper starts alone
+  // the Keeper starts empty-handed, with a pistol on the armory rack: every other gun is found in the ruins. The Keeper starts alone
   // (the menu's backdrop keeps a few people about the camp); survivors turn up from day svFrom
   if(attract){addSurv(-795,'wanderer');addSurv(780,'wanderer');addSurv(15,'crew');}
-  if(!attract){equip(newGun(PISTOL));say('Day 1. The fire is lit. Scrap buys everything.','#f2c14e');say('You carry a pistol, the only gun you can use. The crew\'s guns are out in the ruins.','#a39885');}
+  if(!attract){newGun(PISTOL);say('Day 1. The fire is lit. Scrap buys everything.','#f2c14e');say('A pistol hangs on the armory rack: take it with E. Every other gun is out in the ruins.','#a39885');}
 
   // ---- interaction
   function nearest(){const pxw=player.x,day=S.phase==='day';
@@ -976,10 +985,10 @@ k.scene('world',({attract,lab,save})=>{
           return day?{k:'build',o:st,txt:`E: build the ${A.name.toLowerCase()} (${h} h)${more}`}:{k:'none',o:st,txt:`${A.name}: work goes on at dawn${more}`};}
         return{k:'armup',o:st,txt:`E: Armory: pay for ${aName(A.name)} (${A.cost} scrap)${more}`};}
       if(st.pick==='back')return{k:'back',o:st,txt:`E: put your ${GUNS[player.gun.t].name.toLowerCase()} back on the rack (${pct(player.gun)})${more}`};
-      if(st.pick==='svc'){const gs=toSvc(),n=gs.length,c=gs.reduce((a,g)=>a+Math.round(g.cond<=0?BAL.svcBroken:BAL.svcCost),0);
+      if(st.pick==='svc'){const gs=toSvc(),n=gs.length,c=n*Math.round(BAL.svcCost);
         const mine=gs.includes(player.gun),what=mine?n>1?`${n} guns, yours too`:`your ${GUNS[player.gun.t].short}`:`${n} gun${n>1?'s':''}`;
         return{k:'svc',o:st,txt:`E: Armory: service ${what} (${c} scrap)${more}`};}
-      if(st.pick==='work'){const h=+Math.max(...inSvc().map(g=>(1-g.cond)*(g.svc.slow?2:1))).toFixed(1);
+      if(st.pick==='work'){const h=+Math.max(...inSvc().map(g=>1-g.cond)).toFixed(1);
         return day?{k:'build',o:st,svc:true,txt:`E: service the guns (${h} h)${more}`}:{k:'none',o:st,txt:`Servicing goes on at dawn${more}`};}
       const t=+st.pick.slice(1),g=bestOnRack(t);if(!g)return null;
       return{k:'take',o:st,g,txt:`E: ${player.gun?`swap your ${GUNS[player.gun.t].short} for`:'take'} ${aName(GUNS[t].name)} (${pct(g)})${more}`};}
@@ -998,9 +1007,8 @@ k.scene('world',({attract,lab,save})=>{
     return null;}
   const pay=n=>{if(S.scrap<n){say(`Need ${n} scrap. You have ${S.scrap}.`,'#ff8a6a');return false;}S.scrap-=n;SND.pay(n);return true;};
   const bestOnRack=t=>rack().filter(g=>g.t===t&&canTake(g)).sort((a,b)=>b.cond-a.cond)[0];
-  // Q: the Keeper drops their gun where they stand. Step away and walk back over it and it goes on the rack, where the crew can take it
-  function dropGun(){const g=player.gun;if(!g)return;g.by=null;g.gx=player.x;g.fresh=true;player.gun=null;S.weapons.forEach(x=>x.own=false);player.w=-1;player.rel=0;SND.rack();
-    say(`You drop the ${GUNS[g.t].name.toLowerCase()}. Walk back over it to put it on the rack.`,'#a39885');}
+  // a gun worn to 0% breaks for good: it's gone, from the Keeper's hands or a crewmate's
+  function breakGun(g,x,msg){const i=S.guns.indexOf(g);if(i>=0)S.guns.splice(i,1);if(g===player.gun)unequip();g.by=null;SND.snap(x);say(msg,'#ff8a6a');}
   const jobNote=(at='E at the scaffolding')=>crew().length?S.phase==='day'?`The crew will see to it, or do it yourself: ${at}.`:`The crew starts on it at dawn, or do it yourself by day: ${at}.`:`No crew yet. Do it yourself: ${at}.`;
   // a job paid by day with no crewmate at camp: the nearest one still walking out to a ruin turns back for it
   function recall(){if(S.phase!=='day'||crew().some(s=>!s.trip))return;
@@ -1010,9 +1018,9 @@ k.scene('world',({attract,lab,save})=>{
     else if(n.k==='build')S.search=n.svc?{svc:true,t:0}:{w:n.o,t:0};
     else if(n.k==='recruit'&&pay(Math.round(BAL.recruit))){n.o.role='crew';n.o.uid=++S.uid;n.o.recT=0;player.pay=.48;SND.recruit();say('A wanderer joins the crew.');}
     else if(n.k==='take'){const g=n.g;if(player.gun)player.gun.by=null;equip(g);SND.rack();
-      say(`You take the ${GUNS[g.t].name.toLowerCase()} (${pct(g)}). Q drops it.`,'#a39885');}
+      say(`You take the ${GUNS[g.t].name.toLowerCase()} (${pct(g)}).`,'#a39885');}
     else if(n.k==='back'){const g=unequip();SND.rack();say(`You put the ${GUNS[g.t].name.toLowerCase()} back on the rack.`,'#a39885');}
-    else if(n.k==='svc'){const gs=toSvc(),c=gs.reduce((a,g)=>a+Math.round(g.cond<=0?BAL.svcBroken:BAL.svcCost),0);if(pay(c)){const mine=gs.includes(player.gun);if(mine){unequip();SND.rack();}for(const g of gs)g.svc={slow:g.cond<=0};player.pay=.48;
+    else if(n.k==='svc'){const gs=toSvc(),c=gs.length*Math.round(BAL.svcCost);if(pay(c)){const mine=gs.includes(player.gun);if(mine){unequip();SND.rack();}for(const g of gs)g.svc={};player.pay=.48;
       say(`${mine&&gs.length===1?`Your ${GUNS[gs[0].t].short} is`:`${gs.length} gun${gs.length>1?'s':''}`} on the bench${mine?`${gs.length>1?', yours too':''}. You have the flashlight until it is done`:''}. ${jobNote('the wheel at the armory')}`);recall();}}
     else if(n.k==='armup'){const t=n.o.tier+1,A=ARMORY[t];if(pay(A.cost)){n.o.job={to:t,p:0};player.pay=.48;say(`Scaffolding up for ${aName(A.name)}. ${jobNote('the wheel at the armory')}`);recall();}}
     else if(n.k==='plot'){const B=BUILDINGS[n.o.pick];if(pay(B.cost)){n.o.job={to:n.o.pick,p:0};player.pay=.48;say(`Scaffolding up for ${aName(B.name)}. ${jobNote()}`);recall();}}
@@ -1032,7 +1040,7 @@ k.scene('world',({attract,lab,save})=>{
   function wheelSlots(o){const ids=o.arm?ARM_SLOTS:BKEYS,av=o.arm?armOpts(o):avail(o),a0=o.arm?180:150,a1=o.arm?0:30;
     return ids.map((id,i)=>{const s={id,a:a0+(a1-a0)*i/(ids.length-1),icon:o.arm?ARM_ICON[id]:id};
       if(!av.includes(id)){if(!o.arm&&k.get('plot').some(p=>p!==o&&(p.b===id||p.job&&p.job.to===id)))s.off=`There is already ${aName(BUILDINGS[id].name)} on another plot`;
-        else if(o.arm&&id[0]==='g'&&rack().some(g=>g.t===+id.slice(1)&&g.cond>0))s.off=`You only use pistols. The ${GUNS[+id.slice(1)].short} is for the crew`;else s.empty=true;return s;}
+        else s.empty=true;return s;}
       const p=o.pick;o.pick=id;const n=nearest();o.pick=p;s.n=n;if(!n||n.k==='none')s.off=n?n.txt.replace(/ · hold E: .*$/,''):'Not now';return s;});}
   const wheelOk=o=>!!o&&wheelSlots(o).filter(s=>!s.empty).length>1;
   // what the info card says about a slot: title, price, one line on what it does, and what letting go will do
@@ -1073,27 +1081,32 @@ k.scene('world',({attract,lab,save})=>{
     else if(roll<D.svP+D.medP){const h=Math.max(0,Math.min(BAL.hp,player.hp+40)-player.hp);player.hp+=h;say(`Medkit: +${Math.round(h)} health.`,'#87a36a');return;}
     const n=ri(Math.round(D.scrapMin),Math.round(Math.max(D.scrapMin,D.scrapMax)));earn(n,'search');say(`+${n} scrap from the ${r.name}.`);}
   function reload(){const w=S.weapons[player.w];if(!w||player.rel>0||w.ammo>=w.size||w.res<=0)return;player.rel=w.reload;player.shells=0;SND.relStart();}
-  Object.assign(G,{useDown,reload,nearest,dropGun});
+  Object.assign(G,{useDown,reload,nearest});
 
-  // ---- stragglers (GDD: Environments): from night straggleFrom, straggleN walkers a side stay behind at dawn, dozing out in the
-  // Murk (on fog and ash days in the Gloom too). Each dawn yesterday's are gone and new ones are placed
-  function straggle(){for(const z of k.get('zombie'))if(z.str)z.destroy();if(S.night<BAL.straggleFrom)return;
-    const B=bands(S),lo=(S.weather==='fog'||S.weather==='ash'?B.g:B.m)+50,hi=Math.max(lo,Math.min(XMAX-50,B.w+50));
-    for(const sd of[-1,1])for(let i=0;i<Math.round(BAL.straggleN);i++){spawnZ('walker',sd);const z=k.get('zombie').at(-1);z.x=sd*rnd(lo,hi);Object.assign(z,{str:true,awake:false,beam:0,wakeT:0,hx:z.x});}}
-  // a dozing straggler sways where it stands until the Keeper comes within wakeWalk px (wakeRun running: running is loud) or
-  // holds the beam on it for wakeBeam s. Then it rasps and gives chase, but never out of the dark: with the Keeper back inside
-  // the Gloom's edge, or far off, it walks back to its spot and dozes again. False: it's chasing (the night code moves it)
-  function strag(z,dt){const d=Math.abs(player.x-z.x);
-    if(!z.awake){z.walk=Math.floor(S.t*1.2+z.hx)%2?ZA.walker.walk[2]:0;z.beam=inBeam(z.x,-15,BAL.fogBeam)?z.beam+dt:0;
-      if(player.dieT===null&&(d<(player.running?BAL.wakeRun:BAL.wakeWalk)||z.beam>=BAL.wakeBeam)){z.awake=true;z.wakeT=.5;z.d=Math.sign(player.x-z.x)||z.d;SND.rasp(z.x);}return true;}
+  // ---- the Murk walkers (GDD: World): from day murkFrom, murkN walkers a side (murkGrow more for every night survived) roam the
+  // Murk by day (on fog and ash days the Gloom too), so it's never safe out there. z.str marks one. Each dawn yesterday's are gone
+  // and new ones are placed, each with its own patch of the dark (lo to hi px from the fire)
+  function murkWalkers(){for(const z of k.get('zombie'))if(z.str)z.destroy();if(S.night+1<Math.round(BAL.murkFrom))return;
+    const B=bands(S),lo=(S.weather==='fog'||S.weather==='ash'?B.g:B.m)+50,hi=Math.max(lo,Math.min(XMAX-50,B.w+50)),n=Math.max(0,Math.round(BAL.murkN+BAL.murkGrow*S.night));
+    for(const sd of[-1,1])for(let i=0;i<n;i++){spawnZ('walker',sd);const z=k.get('zombie').at(-1);z.x=sd*rnd(lo,hi);
+      Object.assign(z,{str:true,awake:false,beam:0,wakeT:0,hx:z.x,tx:z.x,wt:rnd(0,3),lo:lo-30,hi});}}
+  // a Murk walker shambles about its patch at roamSp of its speed, stopping now and then, until the Keeper comes within wakeWalk
+  // px (wakeRun running: running is loud) or holds the beam on it for wakeBeam s. Then it rasps and gives chase, but never out of
+  // the dark: with the Keeper back inside the Gloom's edge, or far off, it walks back to its spot and roams again. False: it's
+  // chasing (the night code moves it)
+  function roam(z,dt){const d=Math.abs(player.x-z.x);
+    if(!z.awake){z.beam=inBeam(z.x,-15,BAL.fogBeam)?z.beam+dt:0;
+      if(player.dieT===null&&(d<(player.running?BAL.wakeRun:BAL.wakeWalk)||z.beam>=BAL.wakeBeam)){z.awake=true;z.wakeT=.5;z.d=Math.sign(player.x-z.x)||z.d;SND.rasp(z.x);return true;}
+      if((z.wt-=dt)>0)return true;
+      if(moveTo(z,z.tx,z.sp*BAL.roamSp,dt)){z.wt=rnd(1,4);z.tx=Math.sign(z.hx)*Math.max(z.lo,Math.min(z.hi,Math.abs(z.hx)+rnd(-BAL.roamR,BAL.roamR)));}else z.d=Math.sign(z.tx-z.x)||z.d;return true;}
     if(z.wakeT>0){z.wakeT-=dt;return true;}
     if(player.dieT===null&&Math.abs(player.x)>=bands(S).g&&Math.sign(player.x)===Math.sign(z.x)&&d<255)return false;
-    if(moveTo(z,z.hx,z.sp,dt)){z.awake=false;z.beam=0;}else z.d=Math.sign(z.hx-z.x)||z.d;return true;}
+    if(moveTo(z,z.hx,z.sp,dt)){z.awake=false;z.beam=0;z.wt=rnd(1,3);z.tx=z.hx;}else z.d=Math.sign(z.hx-z.x)||z.d;return true;}
   // ---- phases
   // 5 + 4n up to night 5, then +7 a night; blood moons are (5 + 4n) x 1.8
   const waveSize=(n,blood)=>Math.max(1,Math.round((blood?(5+n*4)*1.8:n<=5?5+n*4:25+7*(n-5))*DIFF[S.diff].wave*BAL.wave));
   function startNight(){S.phase='night';S.search=null;S.night++;S.blood=S.night%5===0;S.cleared=false;
-    for(const z of k.get('zombie'))if(z.str){if(z.awake)z.str=false;else z.destroy();} // awake stragglers join the night; dozing ones sink into the fog
+    for(const z of k.get('zombie'))if(z.str){if(z.awake)z.str=false;else z.destroy();} // Murk walkers on the chase join the night; the rest sink into the fog
     const n=S.night,c=waveSize(n,S.blood);
     // floodlights burn scrap at dusk; with none left they stay dark tonight
     for(const p of k.get('plot'))if(p.b==='flood'){const f=Math.max(0,Math.round(BAL.floodFuel)),side=p.x<0?'west':'east';p.lit=S.scrap>=f;if(p.lit)S.scrap-=f;
@@ -1106,7 +1119,7 @@ k.scene('world',({attract,lab,save})=>{
   function startDay(){S.phase='day';S.hour-=24;S.duskCue=false;S.heavy=Math.random()<.5?-1:1;for(const p of k.get('plot'))p.lit=false;SND.dawn();if(S.endless&&!S.lab)saveBest(S.night);
     for(const g of k.get('grave'))g.fading=true;
     // the crew's guns go back on the rack (any left lying out are carried home); the Keeper keeps theirs. Then the day's work is split
-    for(const g of S.guns){if(g.by!=='keeper')g.by=null;g.gx=null;g.fresh=false;}for(const s of crew())s.gun=null;if(arm())arm().pick=null;
+    for(const g of S.guns){if(g.by!=='keeper')g.by=null;g.gx=null;}for(const s of crew())s.gun=null;if(arm())arm().pick=null;
     for(const r of k.get('ruin'))if(r.loot<Math.round(RD(r).loot)&&Math.random()<RD(r).restock)r.loot++;
     const wand=k.get('survivor').filter(s=>s.role==='wanderer').length;
     // a wanderer comes to one of the camps at the dawn of day svFrom for sure, then may come every wandDays days after
@@ -1115,7 +1128,7 @@ k.scene('world',({attract,lab,save})=>{
     if(sd>=0&&sd%Math.max(1,Math.round(BAL.wandDays))===0&&wand<Math.round(BAL.wandMax)&&(sd===0||Math.random()<BAL.wandChance)&&moreSv()){addSurv(CAMPS[ri(0,1)]+rnd(-23,23),'wanderer');say('A wanderer has come to one of the camps.','#87a36a');}dawnSplit();
     // blood moon nights are always clear, so the red moon shows
     S.wxFrom=S.weather;S.wxAt=S.hour;S.weather=(S.night+1)%5===0?'clear':rollWeather();S.bolt=null;S.boltT=rnd(3,8);
-    if(WEATHER[S.weather].msg)say(WEATHER[S.weather].msg,'#9fb0c4');straggle();
+    if(WEATHER[S.weather].msg)say(WEATHER[S.weather].msg,'#9fb0c4');murkWalkers();
     if(S.night===10&&!S.endless){addConvoy();SND.convoy();say('Engines in the east. The convoy is here.','#f2c14e');}
     writeSave();}
   // a crewmate on a ruin trip searches the same ruins as the Keeper, and walks there. At dawn it heads for the ruin with the most searches
@@ -1126,17 +1139,17 @@ k.scene('world',({attract,lab,save})=>{
   // ---- the crew's day and night (GDD: the crew)
   // the work left in the camp, in seconds of one crewmate's work: paid jobs, repairs, and guns on the bench
   function workLeft(){let t=0;for(const w of k.get('wall').concat(k.get('plot'),k.get('station'))){if(w.job)t+=(1-w.job.p)*jobTime(w);else if(w.isWall&&hurtW(w))t+=(TIERS[w.tier].hp-w.hp)/Math.max(.1,BAL.repair);}
-    for(const g of inSvc())t+=(1-g.cond)*BAL.svcTime*(g.svc.slow?2:1);return t;}
+    for(const g of inSvc())t+=(1-g.cond)*BAL.svcTime;return t;}
   // at dawn: one crewmate stays home per homeWork seconds of work (rounded up), the hurt first; the rest walk to the ruins
   function dawnSplit(quiet){const cs=crew();if(!cs.length)return;const w=workLeft(),need=w>0?Math.min(cs.length,Math.ceil(w/Math.max(1,BAL.homeWork))):0;
     const hurt=cs.filter(s=>s.hp<svMax(s)/2),fit=cs.filter(s=>s.hp>=svMax(s)/2),home=hurt.concat(fit.slice(0,Math.max(0,need-hurt.length)));
     for(const s of fit)if(!home.includes(s))scavGo(s);if(quiet)return;
     const out=cs.length-home.length,who=(n,one,many)=>n===1?`1 crewmate ${one}`:`${n} of the crew ${many}`;
     say([out?who(out,'heads for the ruins','head for the ruins'):'',home.length?who(home.length,`stays home${need?' to work':''}`,`stay home${need?' to work':''}`):''].filter(Boolean).join('. ')+'.','#87a36a');}
-  // at night: each crewmate takes their own gun if it's on the rack and works, then the rest take the best working guns left,
-  // longest in the crew first. A broken gun goes back on the rack. Runs every frame at night, so a gun put back is taken up
+  // at night: each crewmate takes their own gun if it's on the rack, then the rest take the best guns left, longest in the crew
+  // first. Runs every frame at night, so a gun put back is taken up (and one a crewmate lost when theirs broke is replaced)
   function armCrew(){const cs=crew().sort((a,b)=>a.uid-b.uid);let took=false;
-    for(const s of cs)if(s.gun&&s.gun.cond<=0){s.gun.by=null;s.gun=null;}
+    for(const s of cs)if(s.gun&&s.gun.cond<=0){const g=s.gun;s.gun=null;breakGun(g,s.x,`A ${GUNS[g.t].name.toLowerCase()} broke for good.`);}
     const give=(s,g)=>{g.by=s.uid;g.owner=s.uid;s.gun=g;took=true;if(!s.side){const a=cs.filter(o=>o.gun&&o!==s);s.side=a.filter(o=>o.side<0).length<=a.filter(o=>o.side>0).length?-1:1;}};
     for(const s of cs)if(!s.gun){const g=S.guns.find(g=>g.owner===s.uid&&onRack(g)&&g.cond>0);if(g)give(s,g);}
     for(const s of cs)if(!s.gun){const g=rack().filter(g=>g.cond>0).sort((a,b)=>b.cond-a.cond)[0];if(g)give(s,g);}return took;}
@@ -1205,17 +1218,18 @@ k.scene('world',({attract,lab,save})=>{
   function addCoin(x){k.add(['coin',k.z(61),{x,h:15,vh:60}]);}
   function addTracer(x1,y1,x2,y2,col){k.add(['tracer',k.z(62),{x1,y1,x2,y2,life:.07,col}]);}
   function fire(){const w=S.weapons[player.w];if(!w||player.cd>0||player.rel>0)return;if(w.ammo<=0){if(w.res<=0){SND.empty();player.cd=.3;}reload();return;}
-    // the gun from the rack wears like the crew's: a worn one can jam, a broken one only clicks
-    const gn=player.gun;if(gn){if(gn.cond<=0){SND.jam(player.x);player.cd=.4;if(!gn.said){gn.said=true;say(`Your ${GUNS[gn.t].name.toLowerCase()} is broken. Put it back on the armory rack to have it serviced.`,'#ff8a6a');}return;}
-      if(gn.cond<BAL.wornAt&&Math.random()<BAL.jam){SND.jam(player.x);player.cd=w.rate*2;player.ready=.6;return;}
-      gn.cond=Math.max(0,gn.cond-GUNS[gn.t].wear);gn.said=false;if(gn.cond<=0){SND.snap(player.x);say(`Your ${GUNS[gn.t].name.toLowerCase()} broke.`,'#ff8a6a');}}
+    // the gun wears like the crew's: a worn one can jam, a warning comes as it falls below gunWarn, and the shot that takes it to
+    // 0% is its last
+    const gn=player.gun;if(gn){if(gn.cond<BAL.wornAt&&Math.random()<BAL.jam){SND.jam(player.x);player.cd=w.rate*2;player.ready=.6;return;}
+      const c0=gn.cond;gn.cond=Math.max(0,gn.cond-GUNS[gn.t].wear);
+      if(gn.cond>0&&c0>=BAL.gunWarn&&gn.cond<BAL.gunWarn)say(`Your ${GUNS[gn.t].name.toLowerCase()} is down to ${pct(gn)}. At 0% it breaks for good: have it serviced at the armory.`,'#ff8a6a');}
     SND.gun(w.row);
     player.pay=0; // shooting cuts the coin flick short, so the gun arm is back
     player.ready=.6; // the gun stays up for a moment after a shot before it's carried low again
     w.ammo--;player.cd=w.rate;S.stats.shots+=w.pel;const base=aimAngle(),mz=muzzle(),ox=mz.x,oy=mz.y;
     for(let i=0;i<w.pel;i++){const a=base+rnd(-w.spread,w.spread),h=ray(ox,oy,a,w.range);addTracer(ox,oy,h.x,h.y,rgb(255,226,160));
       if(h.z){S.stats.hits++;const head=h.y<-ZD[h.z.t].ht+8;if(head&&i===0)SND.head();hurtZ(h.z,w.dmg*(head?2:1),h.x,h.y,head);}}
-    S.flash={x:ox,y:oy,life:.05};if(w.ammo<=0)reload();}
+    S.flash={x:ox,y:oy,life:.05};if(gn&&gn.cond<=0){breakGun(gn,player.x,`Your ${GUNS[gn.t].name.toLowerCase()} broke for good.`);return;}if(w.ammo<=0)reload();}
 
   // ---- the testing lab's buttons
   const freshStats=()=>({shots:0,hits:0,dealt:0,taken:0,t0:S.t,kills:{walker:0,runner:0,brute:0},ttk:{walker:[],runner:[],brute:[]},earn:{},wall:{},killer:null});
@@ -1223,8 +1237,8 @@ k.scene('world',({attract,lab,save})=>{
     night(){if(S.phase==='day')S.hour=18;},convoy(){k.get('zombie').forEach(z=>z.destroy());S.spawnLeft=0;S.night=10;S.blood=false;S.phase='night';S.hour=30;},day(){if(S.phase==='night')S.hour=30;},scrap(n){S.scrap+=n;},
     heal(){player.hp=BAL.hp;player.st=BAL.stMax;player.winded=false;},
     guns(){GUNS.forEach((g,t)=>newGun(t));if(S.phase==='night'){armCrew();evenFlanks();}},
-    // n guns of type t on the rack at condition cond (1 new, 0 broken); at night the crew arms from them straight away
-    rackGun(t,cond,n=1){for(let i=0;i<n;i++)newGun(t).cond=cond;if(S.phase==='night'){armCrew();evenFlanks();}say(`Lab: ${n} ${GUNS[t].short}${n>1?'s':''} on the rack.`,'#a39885');},
+    // n guns of type t on the rack at condition cond (1 new); at night the crew arms from them straight away
+    rackGun(t,cond,n=1){for(let i=0;i<n;i++)newGun(t).cond=Math.max(.01,cond);if(S.phase==='night'){armCrew();evenFlanks();}say(`Lab: ${n} ${GUNS[t].short}${n>1?'s':''} on the rack.`,'#a39885');},
     // n crewmates by the fire, as if just recruited; at night they take guns from the rack and a flank
     crew(n=1){for(let i=0;i<n;i++){const s=addSurv(rnd(-30,30),'crew');s.recT=0;}if(S.phase==='night'){armCrew();evenFlanks();}say(`Lab: ${n} crewmate${n>1?'s':''} join${n>1?'':'s'} the crew.`,'#87a36a');},
     resetStats(){S.stats=freshStats();},player};
@@ -1239,7 +1253,7 @@ k.scene('world',({attract,lab,save})=>{
   for(let i=1;i<=8;i++)k.onKeyPress(String(i),()=>{if(!wh||!wh.open)return;const s=wheelSlots(wh.o)[i-1];if(s&&!s.empty&&wh.sel!==i-1){wh.sel=i-1;SND.tap(wh.o.x);}});
   k.onKeyPress('0',()=>{if(wh&&wh.open&&wh.sel!==-1){wh.sel=-1;SND.tap(wh.o.x);}});
   k.onMousePress('right',()=>{if(wh&&wh.open)wh=null;});
-  k.onKeyPress('r',()=>G.running&&!G.paused&&reload());k.onKeyPress('q',()=>G.running&&!G.paused&&dropGun());
+  k.onKeyPress('r',()=>G.running&&!G.paused&&reload());
   k.onKeyPress('m',()=>{if(!G.running||G.paused)return;SET.sound=SET.sound==='on'?'off':'on';saveSet();auLevels();say(SET.sound==='on'?'Sound on.':'Sound off. M turns it back on.','#a39885');});
   let tap=false;k.onMousePress('left',()=>{if(!G.paused)tap=true;});
   // ---- the lab's pause (G.hold): the world stops, the camera moves freely (A/D, the arrow keys or a drag) and a click on
@@ -1269,18 +1283,18 @@ k.scene('world',({attract,lab,save})=>{
   function about(o){
     if(o.is('player')){const w=S.weapons[o.w];return{name:'The Keeper',sub:()=>`${hpTxt(o.hp,BAL.hp)} · stamina ${Math.round(o.st)} · ${where(o.x)}`,live:[hpLive(o)],
       sets:[['Keeper',grp('Keeper')]].concat(w?[[`${w.name} (in hand)`,pre(`weap.${o.w}.`)]]:[])};}
-    if(o.is('zombie')){const n=o.t[0].toUpperCase()+o.t.slice(1);return{name:n,sub:()=>`${hpTxt(o.hp,o.max)} · ${where(o.x)}${o.rise<1?' · rising':''}`,
+    if(o.is('zombie')){const n=o.t[0].toUpperCase()+o.t.slice(1);return{name:n,sub:()=>`${hpTxt(o.hp,o.max)} · ${where(o.x)}${o.rise<1?' · rising':''}${o.str?' · Murk walker':''}`,
       live:[hpLive(o),['This one: speed (px/s)',()=>o.sp,v=>o.sp=v,.5],['This one: damage per hit',()=>o.dmg,v=>o.dmg=v,1]],
-      sets:[[`Every ${o.t} (new ones)`,pre(`zd.${o.t}.`)],['Attacks',bal('zCd','wallCd','dayAggro')]]};}
+      sets:[[`Every ${o.t} (new ones)`,pre(`zd.${o.t}.`)],['Attacks',bal('zCd','wallCd','dayAggro')]].concat(o.str?[['Murk walkers',bal('murkFrom','murkN','murkGrow','roamSp','roamR','wakeWalk','wakeRun','wakeBeam')]]:[])};}
     if(o.is('survivor')&&o.role==='wanderer')return{name:'Wanderer',sub:()=>`${where(o.x)} · recruit for ${Math.round(BAL.recruit)} scrap`,live:[hpLive(o)],sets:[['Wanderers',WAND]]};
     if(o.is('survivor')){const g=o.gun&&GUNS[o.gun.t];return{name:g?`Crewmate with a ${g.short}`:'Crewmate',
-      sub:()=>`${hpTxt(o.hp,svMax(o))} · ${o.trip?'on a ruin trip':o.working?'working':o.healing?'healing':o.moving?'walking':'idle'} · ${where(o.x)}`,
+      sub:()=>`${hpTxt(o.hp,svMax(o))} · ${o.fleeT>0&&S.phase==='day'?'keeping clear of zombies':o.trip?'on a ruin trip':o.working?'working':o.healing?'healing':o.moving?'walking':'idle'} · ${where(o.x)}`,
       live:[hpLive(o)].concat(o.gun?[['This one: gun condition (0-1)',()=>o.gun.cond,v=>o.gun.cond=Math.max(0,Math.min(1,v)),.05]]:[]),
-      sets:(g?[[`${g.name} (crew)`,pre(`gun.${o.gun.t}.`)]]:[]).concat([['Crew work',WORK],['Ruin trips',SCAV]],o.trip?[[`This trip: ${o.trip.r.name}`,pre(`ruin.${o.trip.r.key}.`)]]:[])};}
+      sets:(g?[[`${g.name} (crew)`,pre(`gun.${o.gun.t}.`)]]:[]).concat([['Crew work',WORK],['Running from zombies',bal('fleeR','fleeSp','fleeWait')],['Ruin trips',SCAV]],o.trip?[[`This trip: ${o.trip.r.name}`,pre(`ruin.${o.trip.r.key}.`)]]:[])};}
     if(o.is('wall'))return{name:`${o.tier?TIERS[o.tier].name:'Empty wall slot'}, ${o.x<0?'west':'east'}`,sub:()=>o.tier?`${hpTxt(o.hp,TIERS[o.tier].hp)} · ${where(o.x)}`:where(o.x),
       live:o.tier?[hpLive(o,10)]:[],sets:[['Walls',grp('Walls')],['Repairs',WORK.concat(bal('wallCd'))]]};
     if(o.is('station'))return{name:ARMORY[o.tier].name,sub:()=>`tier ${o.tier} of ${ARMORY.length-1} · ${rack().length} on the rack · ${inSvc().length} being serviced`,live:[],
-      sets:[['Armory tiers',pre('arm.')],['Servicing',bal('svcAt','svcCost','svcBroken','svcTime','wornAt','jam')]]};
+      sets:[['Armory tiers',pre('arm.')],['Servicing',bal('svcAt','svcCost','svcTime','wornAt','jam','gunWarn')]]};
     if(o.is('plot'))return o.b?{name:BUILDINGS[o.b].name,sub:()=>where(o.x),live:[],sets:[[BUILDINGS[o.b].name,pre(`bld.${o.b}.`).concat(BX[o.b]||[])]]}
       :{name:o.job?`Plot: ${BUILDINGS[o.job.to].name} going up`:'Empty plot',sub:()=>o.job?`${Math.round(o.job.p*100)}% built`:where(o.x),live:[],sets:[['Buildings',pre('bld.')]]};
     if(o.is('fire'))return{name:'The fire',sub:()=>`${S.scrap} scrap · ${S.phase==='day'?'day '+(S.night+1):'night '+S.night}`,live:[['Scrap',()=>S.scrap,v=>S.scrap=Math.max(0,Math.round(v)),1],['Hour (7 dawn, 18 dusk)',()=>S.hour,v=>S.hour=v,.25]],
@@ -1304,7 +1318,7 @@ k.scene('world',({attract,lab,save})=>{
     if(j){cm.set(j,(cm.get(j)||0)+1);return j;}return near(s,ws.filter(hurtW));}
   // work at w: a job (by day), the guns on the bench, or a repair (at the night rate in the dark)
   function doWork(s,w,day,dt){if(!(moveTo(s,w.x-Math.sign(w.x)*11,45,dt)||Math.abs(s.x-w.x)<12))return;s.face=Math.sign(w.x-s.x)||1;s.moving=false;s.working=true;
-    if(w.bench){const g=inSvc()[0];if(g){g.cond=Math.min(1,g.cond+dt/Math.max(.1,BAL.svcTime)*(g.svc.slow?.5:1));if(g.cond>=1)g.svc=null;}}
+    if(w.bench){const g=inSvc()[0];if(g){g.cond=Math.min(1,g.cond+dt/Math.max(.1,BAL.svcTime));if(g.cond>=1)g.svc=null;}}
     else if(w.job&&day){w.job.p+=dt/Math.max(.1,jobTime(w));if(w.job.p>=1)finishJob(w);}
     else if(w.tier)w.hp=Math.min(TIERS[w.tier].hp,w.hp+BAL.repair*(day?1:BAL.nightRepair)*dt);
     const sw=Math.floor(S.t/.56);if(Math.floor(S.t/.14)%4===2&&s.spark!==sw){s.spark=sw;SND.tap(w.x);for(let i=0;i<3;i++)addFx(w.x-Math.sign(w.x)*4,-rnd(10,22),rnd(-30,30),-45,.3,true);}}
@@ -1314,6 +1328,12 @@ k.scene('world',({attract,lab,save})=>{
     for(const w of k.get('wall').filter(w=>hurtW(w)&&!k.get('zombie').some(z=>Math.abs(z.x-w.x)<BAL.nightSafe))){
       const s=free.filter(s=>!used.has(s)).sort((a,b)=>Math.abs(a.x-w.x)-Math.abs(b.x-w.x))[0];if(s){used.add(s);m.set(s,w);}}return m;}
   function wander(s,c,r,dt){if(s.wt<=0||Math.abs(s.tx-c)>r){s.tx=c+rnd(-r,r);s.wt=rnd(2,5);}moveTo(s,s.tx,Math.abs(s.x-c)>r*2?53:18,dt);}
+  // by day a crewmate keeps clear of the dead: a zombie within fleeR px (with no standing wall between) sends them running the
+  // other way at fleeSp until it's half as far again, then they wait fleeWait s before going back to what they were doing
+  function flee(s,dt){let z=null,bd=BAL.fleeR*(s.fleeT>0?1.5:1);
+    for(const o of k.get('zombie')){const d=Math.abs(o.x-s.x);if(d<bd&&!k.get('wall').some(w=>w.tier&&(w.x-o.x)*(w.x-s.x)<0)){bd=d;z=o;}}
+    if(z){s.fleeT=BAL.fleeWait;moveTo(s,Math.max(XMIN+15,Math.min(XMAX-15,s.x+(Math.sign(s.x-z.x)||1)*20)),BAL.fleeSp,dt);return true;}
+    if(s.fleeT>0){s.fleeT-=dt;return true;}return false;}
   // an armed crewmate at night stands behind the outermost standing wall on its side. The first climbing guns on a side go
   // up its watchtower: from the platform a gun reaches as much farther, and hits as much more often, as the hunting rifle
   // does (towerRange and towerHit are the hunting rifle's numbers up there). Every shot wears the gun; a worn one can jam
@@ -1329,7 +1349,7 @@ k.scene('world',({attract,lab,save})=>{
     s.cd=g.rate*A.rate;s.shootT=0;const m=META.sv_shoot_body_1,ms=A_SV_SHOOT,mz=ms[`muzzle_${g.prop}`]||m.muzzle,flip=s.face<0,mx=svLeft(s,m,flip)+(flip?m.w-1-mz[0]:mz[0]),my=-36-s.up+mz[1];
     SND.gunner(s.x,gn.t);const got=new Map();for(let i=0;i<Math.max(1,Math.round(g.pel));i++){const z=tg[ri(0,tg.length-1)];got.set(z,(got.get(z)||0)+(Math.random()<hit?1:0));}
     for(const[z,n]of got){const ty=-rnd(8,ZD[z.t].ht-5);addTracer(mx,my,z.x,ty,rgb(200,224,160));if(n&&z.exists())hurtZ(z,g.dmg*A.dmg*n,z.x,ty);}
-    gn.cond=Math.max(0,gn.cond-g.wear);if(gn.cond<=0){SND.snap(s.x);say(`A ${g.name.toLowerCase()} broke on the ${s.side<0?'west':'east'} flank.`,'#ff8a6a');}}
+    gn.cond=Math.max(0,gn.cond-g.wear);if(gn.cond<=0){s.gun=null;breakGun(gn,s.x,`A ${g.name.toLowerCase()} broke for good on the ${s.side<0?'west':'east'} flank.`);}}
   function moveTo(o,tx,sp,dt){const d=tx-o.x;if(Math.abs(d)<1)return true;o.moving=true;const st=Math.sign(d)*Math.min(Math.abs(d),sp*dt);o.x+=st;o.walk+=Math.abs(st);o.face=Math.sign(d);return false;}
   k.onUpdate(()=>{const dt=Math.min(k.dt(),.05)*(S.lab?BAL.time:1)*(wh&&wh.open&&S.phase==='night'?BAL.wheelSlow:1);if(!G.paused)S.t+=dt;
     updateView();
@@ -1367,9 +1387,9 @@ k.scene('world',({attract,lab,save})=>{
       j.p+=dt/(1.2*Math.max(.01,keepH(w)));if(Math.floor(S.search.t/.42)!==Math.floor(t0/.42))SND.tap(w.x);if(j.p>=1){finishJob(w);S.search=null;}}}
     else if(S.search&&S.search.tear){if(mv)S.search=null;else{S.search.t+=dt;if(S.search.t>=2){const p=S.search.tear;say(`The ${BUILDINGS[p.b].name.toLowerCase()} is torn down.`,'#a39885');
       p.b=null;p.lit=false;S.search=null;SND.wallBreak(p.x);}}}
-    // servicing the guns on the bench yourself: an hour brings every gun back to new (two for a broken one)
+    // servicing the guns on the bench yourself: an hour brings every gun on it back to new
     else if(S.search&&S.search.svc){const gs=inSvc();if(mv||!gs.length||!day)S.search=null;else{const t0=S.search.t;S.search.t+=dt;S.hour+=dt/1.2;
-      for(const g of gs){g.cond=Math.min(1,g.cond+dt/1.2*(g.svc.slow?.5:1));if(g.cond>=1)g.svc=null;}if(Math.floor(S.search.t/.42)!==Math.floor(t0/.42))SND.tap(arm().x);
+      for(const g of gs){g.cond=Math.min(1,g.cond+dt/1.2);if(g.cond>=1)g.svc=null;}if(Math.floor(S.search.t/.42)!==Math.floor(t0/.42))SND.tap(arm().x);
       if(!inSvc().length){say('The guns are serviced.','#87a36a');S.search=null;}}}
     else if(S.search){if(mv)S.search=null;else{S.search.t+=dt;if(Math.random()<dt*7)SND.rummage();if(S.search.t>=1.2*S.search.h){loot(S.search.r,S.search.h);S.search=null;}}}
     // standing by the fire by day heals the Keeper, in real seconds, so a rushed day heals less
@@ -1393,8 +1413,8 @@ k.scene('world',({attract,lab,save})=>{
     {const st=arm();if(st&&st.pick&&Math.abs(st.x-player.x)>=17&&!(wh&&wh.o===st))st.pick=null;}
     // scrap on the ground
     for(const c of k.get('coin')){c.vh-=375*dt;c.h=Math.max(0,c.h+c.vh*dt);if(c.h===0)c.vh=0;if(Math.abs(c.x-player.x)<12){earn(1,'drops');SND.pickup();c.destroy();}}
-    // a gun dropped by a fallen crewmate (or by the Keeper, once they've stepped away): walk over it and it goes on the rack
-    for(const g of S.guns)if(g.gx!==null&&player.dieT===null){const d=Math.abs(g.gx-player.x);if(g.fresh){if(d>16)g.fresh=false;continue;}if(d>=12)continue;g.gx=null;SND.rack();say(`You bring the ${GUNS[g.t].name.toLowerCase()} home to the rack.`,'#87a36a');}
+    // a gun dropped by a fallen crewmate: walk over it and it goes on the rack
+    for(const g of S.guns)if(g.gx!==null&&player.dieT===null){if(Math.abs(g.gx-player.x)>=12)continue;g.gx=null;SND.rack();say(`You bring the ${GUNS[g.t].name.toLowerCase()} home to the rack.`,'#87a36a');}
     // spawning
     if(!day&&S.spawnLeft>0&&(!S.lab||LAB.waves)){S.spawnT-=dt;if(S.spawnT<=0){spawnZ(null,null,null,Math.random()<graveShare());S.spawnLeft--;S.spawnT=S.spawnGap*rnd(.4,1.6);}}
     // zombies
@@ -1404,7 +1424,7 @@ k.scene('world',({attract,lab,save})=>{
       z.foeDay=day&&!z.str&&player.dieT===null&&Math.abs(player.x-z.x)<BAL.dayAggro&&!k.get('wall').some(w=>w.tier&&(w.x-z.x)*(w.x-player.x)<0);
       if(day&&!z.str&&!z.foeDay&&z.atkT<0){z.d=Math.sign(z.x)||1;const st=z.sp*1.3*dt;z.x+=z.d*st;z.walk+=st;stepDust(z);if((Math.abs(z.x)>BAL.spawnX+45&&Math.abs(z.x-V.camX)>V.NW/2+30)||Math.abs(z.x)>XMAX+30)z.destroy();continue;}
       if(z.rise<1){z.rise=Math.min(1,z.rise+dt/Math.max(.1,BAL.graveRise));if(Math.random()<dt*10)dirt(z.x,1);continue;}
-      if(z.str&&z.atkT<0&&strag(z,dt))continue;
+      if(z.str&&z.atkT<0&&roam(z,dt))continue;
       let tgt=null,bd=255;for(const h of z.str||day?hs.slice(0,1):hs){const d=Math.abs(h.x-z.x);if(d<bd){bd=d;tgt=h;}}
       z.d=tgt?Math.sign(tgt.x-z.x)||z.d:Math.sign(-z.x)||z.d;
       // an attack in progress: the blow lands on the animation's hit frame
@@ -1435,6 +1455,7 @@ k.scene('world',({attract,lab,save})=>{
     if(!day)armCrew();
     for(const s of k.get('survivor')){if(s.out&&!s.trip)continue;s.cd-=dt;s.wt-=dt;s.hitT-=dt;s.moving=false;s.working=false;s.up=0;
       if(s.recT>=0){s.recT+=dt;if(s.recT>=.36)s.recT=-1;}if(s.shootT>=0){s.shootT+=dt;if(s.shootT>=.27)s.shootT=-1;}
+      if(day&&s.role==='crew'&&!s.out&&flee(s,dt))continue;
       if(s.trip){scavTrip(s,day,dt);continue;}
       if(s.role==='wanderer'){wander(s,s.home,30,dt);continue;}
       if(inf&&(s.hp<svMax(s)/2||(s.healing&&s.hp<svMax(s)))){s.healing=true;moveTo(s,inf.x+(s.x<inf.x?-12:12),53,dt);continue;}s.healing=false;
@@ -1660,8 +1681,8 @@ k.scene('world',({attract,lab,save})=>{
   function restore(sv){Object.assign(S,{diff:sv.diff,night:sv.night,hour:sv.hour,scrap:sv.scrap,kills:sv.kills,weather:sv.weather,heavy:sv.heavy,endless:sv.endless,best0:sv.best0,svNew:sv.svNew||0});S.msgs=[];
     Object.assign(player,{x:sv.keeper.x,hp:sv.keeper.hp,st:sv.keeper.st});
     // guns: the crew's are on the rack at dawn; the Keeper keeps the one they carried
-    S.guns=sv.guns.map(o=>({t:o.t,cond:o.cond,by:null,gx:o.gx,owner:o.owner,svc:o.svc}));const kg=S.guns[sv.keeper.gun];
-    if(kg)equip(kg);else{player.gun=null;player.w=-1;S.weapons.forEach(x=>x.own=false);}
+    S.guns=sv.guns.map(o=>({t:o.t,cond:o.cond,by:null,gx:o.gx,owner:o.owner,svc:o.svc}));const kg=S.guns[sv.keeper.gun];S.guns=S.guns.filter(g=>g.cond>0);
+    if(kg&&kg.cond>0)equip(kg);else{player.gun=null;player.w=-1;S.weapons.forEach(x=>x.own=false);}
     for(const o of sv.walls){const w=k.get('wall').find(w=>w.x===o.x);if(w)Object.assign(w,{tier:o.tier,hp:o.hp,job:o.job});}
     for(const o of sv.plots){const p=k.get('plot').find(p=>p.x===o.x);if(p)Object.assign(p,{b:o.b,job:o.job,pick:o.pick});}
     for(const o of sv.ruins){const r=k.get('ruin').find(r=>r.key===o.key);if(r)Object.assign(r,{loot:o.loot,sp:o.sp});}
@@ -1670,8 +1691,9 @@ k.scene('world',({attract,lab,save})=>{
     k.get('survivor').forEach(o=>o.destroy());
     for(const o of sv.surv){const s=addSurv(o.x,o.role);Object.assign(s,{uid:o.uid,hp:o.hp,side:o.side,home:o.home,skin:o.skin,hair:o.hair,hairS:o.hairS});}S.uid=sv.uid;
     if(S.night===10&&!S.endless)addConvoy();
-    say(`Day ${S.night+1}. You pick up at dawn.`,'#f2c14e');if(WEATHER[S.weather].msg)say(WEATHER[S.weather].msg,'#9fb0c4');dawnSplit();straggle();}
-  if(save)restore(save);else{if(!attract)dawnSplit(true);writeSave();} // a new run saves as day 1 begins
+    say(`Day ${S.night+1}. You pick up at dawn.`,'#f2c14e');if(WEATHER[S.weather].msg)say(WEATHER[S.weather].msg,'#9fb0c4');dawnSplit();murkWalkers();}
+  if(save)restore(save);else{if(!attract){dawnSplit(true);murkWalkers();}writeSave();} // a new run saves as day 1 begins
+  if(!attract&&!lab&&labReal())say(`Lab values are on for this run (${Object.keys(LAB_SAVED).length} changed).`,'#9fb0c4');
   updateView();
 });
 
@@ -1699,6 +1721,7 @@ const PANELS=['mMain','mHow','mSettings','mPause','mEnd','mConvoy'];let cur='mMa
 function go(id){if(cur&&cur!==id&&(id==='mSettings'||id==='mHow'))prev=cur;cur=id;PANELS.forEach(p=>$(p).hidden=p!==id);ov.hidden=false;
   if(id==='mSettings')refreshSettings();
   if(id==='mMain')$('best').textContent=BEST>10?`Best run: the convoy came, and you held ${BEST} nights.`:BEST===10?'Best run: the convoy came.':BEST>0?`Best run: held ${BEST} ${BEST===1?'night':'nights'}.`:'Survive ten nights until the convoy comes.';
+  if(id==='mMain'&&labReal())$('best').textContent+=` Lab values are on: ${Object.keys(LAB_SAVED).length} changed.`;
   if(id==='mPause'){quitArm=0;$('bQuit').textContent='Quit to menu';}
   if(id==='mMain')menuSave();
   const b=$(id).querySelector('button:not([disabled])');if(b)b.focus({preventScroll:true});}
@@ -1799,6 +1822,7 @@ function labLive(inp){const sel=G.sel,v=parseFloat(inp.value);if(sel&&isFinite(v
   act('lRack',L=>L.rackGun(+$('lGun').value,+$('lCond').value,Math.max(1,Math.min(20,+$('lGunN').value||1))));act('lStats',L=>L.resetStats());
   $('lReset').onclick=()=>{LAB_SAVED={};saveLab();applyTune(true);if(G.S)G.S.weapons.forEach((w,i)=>{for(const key of['dmg','pel','rate','size','reload','spread','range'])w[key]=WEAPONS[i][key];});labSync();};
   $('lCopy').onclick=()=>{const txt=JSON.stringify(LAB_SAVED,null,1);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$('lCopy').textContent='Copied';setTimeout(()=>$('lCopy').textContent='Copy changes',1500);},()=>prompt('Your changes:',txt));};
+  $('lReal').checked=LAB_REAL;$('lReal').onchange=()=>{LAB_REAL=$('lReal').checked;try{localStorage.setItem('emberline.labReal',LAB_REAL?'1':'0');}catch(e){}cv.focus({preventScroll:true});};
   $('lHide').onclick=()=>{labEl.classList.toggle('min');cv.focus({preventScroll:true});};
   $('lHold').onclick=()=>{labHold(!G.hold);cv.focus({preventScroll:true});};
   labEl.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>labTab(b.dataset.tab));
